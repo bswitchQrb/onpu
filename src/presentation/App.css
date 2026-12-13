@@ -474,6 +474,13 @@
   text-align: center;
 }
 
+.auth-wait {
+  color: #888;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
 .auth-message {
   color: #4caf50;
   font-size: 0.85rem;
