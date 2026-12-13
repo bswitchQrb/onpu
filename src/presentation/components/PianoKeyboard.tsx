@@ -1,6 +1,7 @@
 import type { NoteData } from "../../domain/note";
 import type { ClefType } from "../../domain/clef";
 import { getKeyboardNotesForClef } from "../../domain/noteCollection";
+import { getKeyHint } from "../../application/keyboardInput";
 
 interface PianoKeyboardProps {
   clef: ClefType;
@@ -102,7 +103,8 @@ export default function PianoKeyboard({
                 onClick={() => onAnswer(note)}
                 disabled={finished}
               >
-                {/* タップ領域のみ */}
+                {/* パソコンのキーボードで押すキー（マウスが使える端末だけ表示） */}
+                <span className="key-hint" aria-hidden="true">{getKeyHint(note, keyboardNotes)}</span>
               </button>
               {hasInteractiveBlackKeys ? (
                 blackNote && (
@@ -110,7 +112,9 @@ export default function PianoKeyboard({
                     className={getKeyClass(blackNote, "black-key interactive", answeredNames, wrongName, finished, correctJaNames, matchByName, revealKeys)}
                     onClick={() => onAnswer(blackNote)}
                     disabled={finished}
-                  />
+                  >
+                    <span className="key-hint" aria-hidden="true">{getKeyHint(blackNote, keyboardNotes)}</span>
+                  </button>
                 )
               ) : (
                 hasBlackKeyAfter(note.name, i === whiteNotes.length - 1) && (

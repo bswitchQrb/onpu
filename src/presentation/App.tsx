@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, useEffect } from "react";
 import { type ClefType, getBaseClef, isChordMode, isChordNameMode } from "../domain/clef";
 import type { NoteData } from "../domain/note";
 import type { ChordDefinition } from "../domain/chord";
@@ -8,6 +8,7 @@ import { getKeyboardNotesForClef } from "../domain/noteCollection";
 import { recordAnswer } from "../infrastructure/answerApi";
 import { fetchWeightedQuestion } from "../infrastructure/questionApi";
 import { getToken } from "../infrastructure/apiClient";
+import { resolveShortcut } from "../application/keyboardInput";
 import { t } from "../i18n";
 import { useAuth } from "./AuthContext";
 import Staff from "./components/Staff";
@@ -183,6 +184,30 @@ export default function App() {
     }
     return result;
   }, [chordNameMode, currentChord]);
+
+  // パソコンのキーボードでの操作（ログイン画面や成績画面を開いているあいだは止める）
+  const shortcutsEnabled = !showAuth && !showStats;
+  useEffect(() => {
+    if (!shortcutsEnabled) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
+
+      const action = resolveShortcut(
+        e,
+        answerState === "waiting" ? "waiting" : "finished",
+        getKeyboardNotesForClef(clef),
+      );
+      if (!action) return;
+      // フォーカスの当たったボタンが Space や Enter で押されないように止める
+      e.preventDefault();
+      if (action.type === "note") handleKeyboardAnswer(action.note);
+      else if (action.type === "reveal") setAnswerState("revealed");
+      else nextQuestion();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
 
   // 正解テキスト（正解・不正解どちらでも表示）
   const correctAnswerText = isChordNameMode(clef) && currentChord
