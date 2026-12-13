@@ -3,6 +3,7 @@ import { Renderer, Stave, StaveNote, Voice, Formatter, Stem } from "vexflow";
 import type { NoteData } from "../../domain/note";
 import type { BaseClefType } from "../../domain/clef";
 import { toVexFlowClef } from "../../domain/clef";
+import { useMediaQuery, WIDE_SCREEN_QUERY } from "../useMediaQuery";
 
 interface StaffProps {
   notes: NoteData[];
@@ -18,6 +19,8 @@ function toVexKey(name: string): string {
 
 export default function Staff({ notes, clef }: StaffProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  // PC の幅では一回り大きく描く
+  const isWide = useMediaQuery(WIDE_SCREEN_QUERY);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -32,10 +35,11 @@ export default function Staff({ notes, clef }: StaffProps) {
     el.appendChild(target);
 
     const vexClef = toVexFlowClef(clef);
-    const scale = 1.5;
+    const scale = isWide ? 2.2 : 1.5;
     const staveWidth = 160;
     const width = staveWidth * scale;
-    const height = 200;
+    // スマホの幅（scale 1.5）で高さ 200px になる比率を保つ
+    const height = Math.round((200 / 1.5) * scale);
 
     const renderer = new Renderer(target, Renderer.Backends.SVG);
     renderer.resize(width, height);
@@ -72,7 +76,7 @@ export default function Staff({ notes, clef }: StaffProps) {
 
     voice.setStave(stave);
     voice.draw(context);
-  }, [notes, clef]);
+  }, [notes, clef, isWide]);
 
   return (
     <div

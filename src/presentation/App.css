@@ -694,3 +694,124 @@
   border-bottom: 2px solid #6c5ce7;
   margin-bottom: -2px;
 }
+
+/* パソコンのキーボードの目印（マウスが使える端末だけ表示） */
+.key-hint,
+.kbd-hint {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .key-hint {
+    display: block;
+    font-size: 10px;
+    line-height: 1;
+    color: #aaa;
+    pointer-events: none;
+  }
+
+  .black-key.interactive {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding-bottom: 4px;
+  }
+
+  .black-key .key-hint {
+    color: #ccc;
+  }
+
+  .kbd-hint {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 0 5px;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 0.7em;
+    opacity: 0.7;
+    vertical-align: 0.1em;
+  }
+
+  .white-key:hover:not(:disabled) {
+    background: #f3f0fa;
+  }
+
+  .black-key.interactive:hover:not(:disabled) {
+    background: #555;
+  }
+
+  .reveal-btn:hover {
+    background: #fef0f0;
+  }
+
+  .next-btn:hover {
+    background: #5a4bd1;
+  }
+}
+
+/* PC の幅では一回り大きく */
+@media (min-width: 768px) {
+  .app {
+    max-width: 720px;
+    padding: 40px 24px;
+  }
+
+  .title {
+    font-size: 2rem;
+  }
+
+  .staff-container {
+    padding: 20px 12px;
+    margin-bottom: 24px;
+  }
+
+  .chord-name-display {
+    font-size: 5rem;
+    min-height: 180px;
+  }
+
+  .question {
+    font-size: 1.4rem;
+    margin-bottom: 20px;
+  }
+
+  .piano-keys {
+    max-width: none;
+  }
+
+  .white-key {
+    height: 150px;
+    padding-bottom: 10px;
+  }
+
+  .white-key .key-hint {
+    font-size: 12px;
+  }
+
+  /* 白鍵の幅に合わせて黒鍵も広げる */
+  .black-key {
+    width: 60%;
+    right: -30%;
+    height: 90px;
+  }
+
+  .reveal-btn {
+    padding: 10px 24px;
+    font-size: 1rem;
+  }
+
+  .result-text {
+    font-size: 1.6rem;
+  }
+
+  .correct-answer {
+    font-size: 1.1rem;
+  }
+
+  .next-btn {
+    padding: 14px 40px;
+    font-size: 1.2rem;
+  }
+}
