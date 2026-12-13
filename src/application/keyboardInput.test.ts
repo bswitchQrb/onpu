@@ -25,9 +25,15 @@ describe("resolveShortcut", () => {
     expect(answered).toEqual(["ド", "レ", "ミ", "ファ", "ソ", "ラ", "シ"]);
   });
 
-  it("鍵盤にある最初の同じ音を返す", () => {
-    const action = resolveShortcut(key("KeyA"), "waiting", gClef);
-    expect(action).toEqual({ type: "note", note: gClef.find((n) => n.name === "C4") });
+  it("文字を出しているオクターブの鍵を返す（ト音記号のファは F3 ではなく F4）", () => {
+    expect(resolveShortcut(key("KeyA"), "waiting", gClef)).toEqual({
+      type: "note",
+      note: gClef.find((n) => n.name === "C4"),
+    });
+    expect(resolveShortcut(key("KeyF"), "waiting", gClef)).toEqual({
+      type: "note",
+      note: gClef.find((n) => n.name === "F4"),
+    });
   });
 
   it("コードの鍵盤では W E T Y U で黒鍵を答え、4 オクターブ目の鍵を返す", () => {
@@ -68,8 +74,24 @@ describe("resolveShortcut", () => {
 });
 
 describe("getKeyHint", () => {
-  it("鍵に対応するキーの文字を返す", () => {
-    expect(getKeyHint(gClef.find((n) => n.name === "C5")!)).toBe("A");
-    expect(getKeyHint(chord.find((n) => n.name === "A#5")!)).toBe("U");
+  const hints = (notes: typeof gClef) => notes.map((n) => `${n.name}:${getKeyHint(n, notes) ?? ""}`);
+
+  it("ト音記号では、ドから始まる 1 オクターブ（C4〜B4）にだけ文字を出す", () => {
+    const labeled = hints(gClef).filter((h) => !h.endsWith(":"));
+    expect(labeled).toEqual(["C4:A", "D4:S", "E4:D", "F4:F", "G4:G", "A4:H", "B4:J"]);
+  });
+
+  it("ヘ音記号では、いちばん左のド（C2〜B2）に文字を出す", () => {
+    const fClef = getKeyboardNotesForClef("fClef-keyboard");
+    const labeled = hints(fClef).filter((h) => !h.endsWith(":"));
+    expect(labeled).toEqual(["C2:A", "D2:S", "E2:D", "F2:F", "G2:G", "A2:H", "B2:J"]);
+  });
+
+  it("コードの鍵盤では、C4〜B4 の 12 本に黒鍵も含めて文字を出す", () => {
+    const labeled = hints(chord).filter((h) => !h.endsWith(":"));
+    expect(labeled).toEqual([
+      "C4:A", "C#4:W", "D4:S", "D#4:E", "E4:D", "F4:F",
+      "F#4:T", "G4:G", "G#4:Y", "A4:H", "A#4:U", "B4:J",
+    ]);
   });
 });

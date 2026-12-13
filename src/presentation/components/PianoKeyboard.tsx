@@ -104,7 +104,7 @@ export default function PianoKeyboard({
                 disabled={finished}
               >
                 {/* パソコンのキーボードで押すキー（マウスが使える端末だけ表示） */}
-                <span className="key-hint" aria-hidden="true">{getKeyHint(note)}</span>
+                <span className="key-hint" aria-hidden="true">{getKeyHint(note, keyboardNotes)}</span>
               </button>
               {hasInteractiveBlackKeys ? (
                 blackNote && (
@@ -113,7 +113,7 @@ export default function PianoKeyboard({
                     onClick={() => onAnswer(blackNote)}
                     disabled={finished}
                   >
-                    <span className="key-hint" aria-hidden="true">{getKeyHint(blackNote)}</span>
+                    <span className="key-hint" aria-hidden="true">{getKeyHint(blackNote, keyboardNotes)}</span>
                   </button>
                 )
               ) : (

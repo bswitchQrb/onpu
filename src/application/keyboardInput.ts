@@ -55,12 +55,24 @@ export function resolveShortcut(
 
   const jaName = JA_NAME_BY_KEY_CODE[event.code];
   if (!jaName) return null;
-  // 同じ音名の鍵が複数あるときは、いちばん低いもの（コードの鍵盤なら 4 オクターブ目）
-  const note = keyboardNotes.find((n) => n.jaName === jaName);
+  const note = getHomeOctave(keyboardNotes).find((n) => n.jaName === jaName);
   return note ? { type: "note", note } : null;
 }
 
-/** 鍵の上に出す、対応するキーの文字（"A" など） */
-export function getKeyHint(note: NoteData): string | undefined {
+/**
+ * キーを割り当てる 1 オクターブ：鍵盤でいちばん左の「ド」から、次の「ド」の手前まで。
+ * 鍵盤全体に文字を出すと「J の右に A」のように並びが崩れるので、この範囲にだけ割り当てる。
+ * 正誤は音名で決まるので、どのオクターブで答えても結果は同じ。
+ */
+function getHomeOctave(keyboardNotes: NoteData[]): NoteData[] {
+  const start = keyboardNotes.findIndex((n) => n.jaName === "ド");
+  if (start === -1) return [];
+  const next = keyboardNotes.findIndex((n, i) => i > start && n.jaName === "ド");
+  return keyboardNotes.slice(start, next === -1 ? undefined : next);
+}
+
+/** 鍵の上に出す、対応するキーの文字（"A" など）。割り当てのない鍵は undefined */
+export function getKeyHint(note: NoteData, keyboardNotes: NoteData[]): string | undefined {
+  if (!getHomeOctave(keyboardNotes).includes(note)) return undefined;
   return KEY_CODE_BY_JA_NAME[note.jaName]?.replace("Key", "");
 }
