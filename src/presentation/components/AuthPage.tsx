@@ -77,6 +77,10 @@ export default function AuthPage({ onClose }: AuthPageProps) {
             {submitting ? "..." : isLogin ? "ログイン" : "登録"}
           </button>
 
+          <p className="auth-wait">
+            ログインに 1 分ほどかかることがあります。そのままお待ちください。
+          </p>
+
           <button
             type="button"
             className="auth-toggle"
