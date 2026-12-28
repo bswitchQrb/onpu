@@ -12,6 +12,17 @@ export function clearToken(): void {
   localStorage.removeItem(TOKEN_KEY);
 }
 
+/** API がエラーを返したときの例外。通信自体の失敗（fetch の例外）と区別できるように、ステータスを持たせる */
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
 export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = getToken();
   const headers: Record<string, string> = {
@@ -27,7 +38,7 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({ error: "エラーが発生しました" }));
-    throw new Error(body.error ?? `HTTP ${res.status}`);
+    throw new ApiError(body.error ?? `HTTP ${res.status}`, res.status);
   }
 
   return res.json();

@@ -1,12 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
 import { getToken, clearToken } from "../infrastructure/apiClient";
-import { fetchMe } from "../infrastructure/authApi";
-
-interface AuthUser {
-  id: number;
-  loginId: string;
-  nickname: string;
-}
+import { loadMe, type AuthUser, type MeResult } from "../application/loadMe";
 
 interface AuthContextType {
   user: AuthUser | null;
@@ -31,28 +25,6 @@ export function useAuth() {
   return useContext(AuthContext);
 }
 
-/** /me の確認結果。state の更新は呼び出し側でまとめて行う */
-type MeResult =
-  | { kind: "ok"; user: AuthUser }
-  | { kind: "networkError" }
-  | { kind: "unauthorized" };
-
-async function loadMe(): Promise<MeResult> {
-  try {
-    const me = await fetchMe();
-    return { kind: "ok", user: { id: me.id, loginId: me.loginId, nickname: me.nickname } };
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : "";
-    if (msg.includes("Failed to fetch") || msg.includes("NetworkError")) {
-      // サーバー接続エラー — トークンは残してエラー表示
-      return { kind: "networkError" };
-    }
-    // 認証エラー — トークン無効
-    clearToken();
-    return { kind: "unauthorized" };
-  }
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   // トークンがなければ確認するものがないので、最初から読み込み完了にしておく
@@ -63,7 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (result.kind === "ok") {
       setUser(result.user);
       setApiError(null);
-    } else if (result.kind === "networkError") {
+    } else if (result.kind === "unavailable") {
       setApiError("サーバーに接続できません");
     } else {
       setUser(null);
