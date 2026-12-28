@@ -11,6 +11,10 @@ updates:
     groups:
       npm-minor-patch:
         update-types: [minor, patch]
+    ignore:
+      # typescript-eslint が TypeScript 6.1 以降に対応していないため（対応したら外す）
+      - dependency-name: typescript
+        versions: [">= 6.1"]
 
   - package-ecosystem: github-actions
     directory: /
