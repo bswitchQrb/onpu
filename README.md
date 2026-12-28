@@ -21,7 +21,7 @@
                                         │ JDBC
                               ┌─────────▼──────────┐
                               │  Supabase           │
-                              │  PostgreSQL 16      │
+                              │  PostgreSQL 17      │
                               │  (ap-northeast-1)   │
                               └────────────────────┘
 ```
@@ -55,11 +55,11 @@
 
 ### フロントエンド
 - **React 19** + **TypeScript 5.9**
-- **Vite 7.3**（ビルドツール）
+- **Vite 8**（ビルドツール）
 - **VexFlow 5**（五線譜の描画）
 
 ### バックエンド
-- **Spring Boot 3.4.4** (Java 17)
+- **Spring Boot 4.2** (Java 21)
 - **jOOQ**（型安全SQL）
 - **Flyway**（DBマイグレーション）
 - **Spring Security** + **JWT**（認証）
